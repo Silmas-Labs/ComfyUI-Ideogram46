@@ -1,0 +1,91 @@
+# ComfyUI-Ideogram46
+
+Native ComfyUI support for the **Ideogram 4.6 dev** open weights: text-to-image and
+precise multi-reference image editing, using ComfyUI's own model management, samplers
+and loaders.
+
+Ideogram 4.6 dev is ComfyUI's built-in Ideogram 4 transformer plus reference-image
+conditioning. This pack adds the 4.6 parts on top of `comfy.ldm.ideogram4`:
+
+- the 4.6 model (`ref_latent_proj`, `reference_latent_indicator`, the
+  `[text][references][image]` sequence with Qwen-VL MRoPE positions), registered with
+  ComfyUI's model detection, so **Load Diffusion Model** loads it;
+- **Ideogram 4.6 Conditioning**: prompt + up to 5 reference inputs → conditioning,
+  empty latent, output size. Picks the right chat template (edits omit the generation
+  prompt), snaps references to the 32 px token grid like the reference pipeline;
+- **Ideogram 4.6 Scheduler**: the `V4_6_TURBO_12` schedule (12 steps, mu 1.25,
+  std 2.25, resolution shift alpha 0.25);
+- **Ideogram 4.6 Snapback**: resizes an edit to its reference's exact size and restores
+  the pixels the edit did not change.
+
+Sampling is CFG-free: use **BasicGuider** (or cfg 1.0) with the **euler** sampler.
+
+## Files
+
+| ComfyUI folder | File | From |
+|---|---|---|
+| `diffusion_models/` | `ideogram46_bf16.safetensors` (or `_fp8`, `_nf4_as_bf16`) | `tools/convert_ideogram46.py` |
+| `vae/` | `ideogram46_vae.safetensors` | `tools/convert_ideogram46.py` |
+| `text_encoders/` | `qwen3vl_8b_fp8_scaled.safetensors` (stock Qwen3-VL-8B) | the same file ComfyUI uses for Ideogram 4 |
+
+**Use the converted VAE.** The 4.6 VAE is not `flux2-vae`, and its latent statistics
+must be reordered for ComfyUI; the converter does that. The original
+`vae/diffusion_pytorch_model.safetensors` of the weights repo gives wrong latents.
+
+The text encoder is stock Qwen3-VL-8B-Instruct (verified against the 4.6 checkpoint),
+so no 4.6-specific text encoder file is needed. Load it with **Load CLIP**, type
+`ideogram4`.
+
+## Converting the weights
+
+```bash
+python tools/convert_ideogram46.py --src C:/GitHub/Ideogram-4.6-dev --comfy-models C:/GitHub/ComfyUI/models --format bf16
+python tools/convert_ideogram46.py --src C:/GitHub/Ideogram-4.6-dev --comfy-models C:/GitHub/ComfyUI/models --format fp8 --skip-vae
+```
+
+Works from the bf16, fp8 or nf4 weights repo (NF4 is dequantized with plain torch, no
+bitsandbytes). Output is streamed tensor by tensor, so little RAM is needed. `fp8`
+quantizes the attention and MLP weights of every block (ComfyUI scaled fp8, ~10 GB);
+the rest stays bf16. A file converted from NF4 is named `ideogram46_nf4_as_bf16`: it is
+exactly the NF4 model, not the full-precision one.
+
+## Workflows
+
+`workflows/` has text-to-image and edit graphs in API format (File → Open, or POST to
+`/prompt`). The edit graph:
+
+```
+Load Image ─┬─────────────────────────────────────────────┐
+            ▼                                             ▼
+Load CLIP ─► Ideogram 4.6 Conditioning ─► BasicGuider ─► SamplerCustomAdvanced ─► VAE Decode ─► Ideogram 4.6 Snapback ─► Save
+Load VAE ──┘        │ width/height ─► Ideogram 4.6 Scheduler ─┘ (sigmas)   ▲ latent
+                    └───────────────────────────────────────────────────────┘
+```
+
+Prompting: plain text works; structured JSON captions work better (see the reference
+repo's `docs/prompting.md`). For multiple references, refer to them by position ("put
+the jacket from image 1 on the model from image 2").
+
+## Verification
+
+`tests/` compares this implementation with the reference code (Ideogram-4.6-dev-code):
+
+- transformer forward with 0, 1 and 2 references: max error 1.9e-6 in fp32 (bf16: one
+  bf16 ulp);
+- VAE encode/decode through ComfyUI with the converted VAE: 2.6e-6 / 6e-7;
+- scheduler sigmas vs the reference sampler loop: 1e-6; reference size snapping and
+  snapback match the reference.
+
+```bash
+COMFYUI_PATH=/path/to/ComfyUI IDEOGRAM46_REF_SRC=/path/to/Ideogram-4.6-dev-code/src \
+IDEOGRAM46_WEIGHTS=/path/to/Ideogram-4.6-dev IDEOGRAM46_VAE=/path/to/ideogram46_vae.safetensors \
+python -m pytest
+```
+
+Differences from the reference pipeline that remain by design: ComfyUI draws its noise
+differently, so the same seed gives a different image; no caption verifier and no
+magic prompt (write JSON captions yourself or with an LLM node).
+
+## License
+
+The Ideogram 4.6 dev weights are under the Ideogram 4.6 Non-Commercial license.

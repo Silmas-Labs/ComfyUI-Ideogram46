@@ -1,0 +1,23 @@
+{
+  "1": {"class_type": "UNETLoader", "_meta": {"title": "Ideogram 4.6 model"},
+        "inputs": {"unet_name": "ideogram46_nf4_as_bf16.safetensors", "weight_dtype": "default"}},
+  "2": {"class_type": "CLIPLoader", "_meta": {"title": "Qwen3-VL-8B (stock)"},
+        "inputs": {"clip_name": "qwen3vl_8b_fp8_scaled.safetensors", "type": "ideogram4", "device": "default"}},
+  "3": {"class_type": "VAELoader", "_meta": {"title": "Ideogram 4.6 VAE"},
+        "inputs": {"vae_name": "ideogram46_vae.safetensors"}},
+  "5": {"class_type": "Ideogram46Conditioning",
+        "inputs": {"clip": ["2", 0], "vae": ["3", 0],
+                   "prompt": "A red vintage bicycle leaning against a sunlit yellow brick wall, a small enamel sign above it reads \"IDEOGRAM 4.6\", warm late-afternoon light, 35mm photo",
+                   "width": 1024, "height": 1024, "size_from": "first reference", "batch_size": 1}},
+  "6": {"class_type": "Ideogram46Scheduler",
+        "inputs": {"steps": 12, "width": ["5", 2], "height": ["5", 3], "mu": 1.25, "std": 2.25, "alpha": 0.25,
+                   "full_denoise_last_step": false}},
+  "7": {"class_type": "RandomNoise", "inputs": {"noise_seed": 0}},
+  "8": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
+  "9": {"class_type": "BasicGuider", "inputs": {"model": ["1", 0], "conditioning": ["5", 0]}},
+  "10": {"class_type": "SamplerCustomAdvanced",
+         "inputs": {"noise": ["7", 0], "guider": ["9", 0], "sampler": ["8", 0], "sigmas": ["6", 0],
+                    "latent_image": ["5", 1]}},
+  "11": {"class_type": "VAEDecode", "inputs": {"samples": ["10", 0], "vae": ["3", 0]}},
+  "13": {"class_type": "SaveImage", "inputs": {"images": ["11", 0], "filename_prefix": "ideogram46/t2i"}}
+}

@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-ideogram46"
+version = "0.1.0"
+description = "Native ComfyUI support for Ideogram 4.6 dev open weights: model, reference-image editing, scheduler, snapback."
+requires-python = ">=3.10"
+dependencies = ["opencv-python-headless", "einops", "safetensors"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]
+
+[tool.ruff]
+indent-width = 2
+line-length = 120
