@@ -5,7 +5,7 @@
         "inputs": {"clip_name": "qwen3vl_8b_fp8_scaled.safetensors", "type": "ideogram4", "device": "default"}},
   "3": {"class_type": "VAELoader", "_meta": {"title": "Ideogram 4.6 VAE"},
         "inputs": {"vae_name": "ideogram46_vae.safetensors"}},
-  "4": {"class_type": "LoadImage", "_meta": {"title": "Image to edit"}, "inputs": {"image": "ideogram46_edit_input.png"}},
+  "4": {"class_type": "LoadImage", "_meta": {"title": "Image to edit"}, "inputs": {"image": "ideogram46_bicycle.png"}},
   "5": {"class_type": "Ideogram46Conditioning",
         "inputs": {"clip": ["2", 0], "vae": ["3", 0], "image_1": ["4", 0],
                    "prompt": "change the bicycle to deep green, keep everything else the same",

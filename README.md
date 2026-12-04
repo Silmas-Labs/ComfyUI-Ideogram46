@@ -51,8 +51,10 @@ exactly the NF4 model, not the full-precision one.
 
 ## Workflows
 
-`workflows/` has text-to-image and edit graphs in API format (File → Open, or POST to
-`/prompt`). The edit graph:
+`example_workflows/` has editor workflows (text-to-image and edit). ComfyUI lists them
+under **Templates** (custom nodes → ComfyUI-Ideogram46); you can also drag a file onto the
+canvas. `workflows/` has the same graphs in API format, for scripts and apps
+(`tools/run_workflow.py` posts one to `/prompt`). The edit graph:
 
 ```
 Load Image ─┬─────────────────────────────────────────────┐
