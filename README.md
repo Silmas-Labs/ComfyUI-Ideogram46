@@ -64,6 +64,16 @@ Load VAE ──┘        │ width/height ─► Ideogram 4.6 Scheduler ─┘ 
                     └───────────────────────────────────────────────────────┘
 ```
 
+### Apps that fill CLIP Text Encode
+
+Ideogram 4.6 Conditioning has an optional `conditioning` input: connect a standard **CLIP
+Text Encode** (same CLIP, type `ideogram4`) and the node's own prompt field is ignored.
+For edits the node drops the trailing `<|im_start|>assistant\n` (3 tokens) from that
+encoding. Qwen3-VL is causal, so the result equals encoding the edit template directly; an
+edit run both ways with the same seed gives bit-identical images. `workflows/app/` has
+API-format graphs for this route, with the size from a `ResolutionSelector`
+(multiple 16).
+
 Prompting: plain text works; structured JSON captions work better (see the reference
 repo's `docs/prompting.md`). For multiple references, refer to them by position ("put
 the jacket from image 1 on the model from image 2").

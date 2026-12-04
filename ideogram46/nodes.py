@@ -17,12 +17,35 @@ MAX_REFERENCE_INPUTS = 5
 T2I_TEMPLATE = "<|im_start|>user\n{}<|im_end|>\n<|im_start|>assistant\n"
 # With reference images the reference pipeline leaves out the generation prompt.
 EDIT_TEMPLATE = "<|im_start|>user\n{}<|im_end|>\n"
+# "<|im_start|>assistant\n" is always these 3 tokens at the end of a T2I-template encoding.
+GENERATION_PROMPT_TOKENS = 3
 
 
 def _split_batch(image: torch.Tensor | None) -> list[torch.Tensor]:
   if image is None:
     return []
   return [image[i] for i in range(image.shape[0])]
+
+
+def drop_generation_prompt(conditioning: list) -> list:
+  """Turn a text-to-image encoding (CLIPTextEncode, ideogram4 template) into the edit encoding.
+
+  The edit template is the text-to-image template without the trailing
+  "<|im_start|>assistant\\n". Qwen3-VL is causal, so the hidden states of the earlier
+  tokens do not depend on those 3 tokens: dropping their rows gives exactly the encoding
+  of the edit template.
+  """
+  out = []
+  for cond, extra in conditioning:
+    length = cond.shape[1]
+    if length <= GENERATION_PROMPT_TOKENS:
+      raise ValueError("Ideogram 4.6 Conditioning: the connected conditioning is too short to be a prompt")
+    extra = extra.copy()
+    mask = extra.get("attention_mask")
+    if mask is not None and mask.shape[-1] == length:
+      extra["attention_mask"] = mask[..., : length - GENERATION_PROMPT_TOKENS]
+    out.append([cond[:, : length - GENERATION_PROMPT_TOKENS], extra])
+  return out
 
 
 class Ideogram46Conditioning(io.ComfyNode):
@@ -51,6 +74,11 @@ class Ideogram46Conditioning(io.ComfyNode):
         *[io.Image.Input(f"image_{i}", optional=True,
                          tooltip="Reference image. A batch counts as one reference per image.")
           for i in range(1, MAX_REFERENCE_INPUTS + 1)],
+        io.Conditioning.Input(
+          "conditioning", optional=True,
+          tooltip=("Optional: the prompt encoded by a standard CLIP Text Encode node (with this CLIP, type "
+                   "ideogram4) instead of the prompt field here. For apps that fill CLIP Text Encode. "
+                   "Its text must not carry its own <|im_start|> chat template.")),
       ],
       outputs=[
         io.Conditioning.Output(display_name="conditioning"),
@@ -61,7 +89,8 @@ class Ideogram46Conditioning(io.ComfyNode):
     )
 
   @classmethod
-  def execute(cls, clip, prompt, width, height, size_from, batch_size, vae=None, **images) -> io.NodeOutput:
+  def execute(cls, clip, prompt, width, height, size_from, batch_size, vae=None, conditioning=None,
+              **images) -> io.NodeOutput:
     references = []
     for i in range(1, MAX_REFERENCE_INPUTS + 1):
       references.extend(_split_batch(images.get(f"image_{i}")))
@@ -69,8 +98,13 @@ class Ideogram46Conditioning(io.ComfyNode):
     if edit and vae is None:
       raise ValueError("Ideogram 4.6 Conditioning: connect the VAE to use reference images.")
 
-    text = (EDIT_TEMPLATE if edit else T2I_TEMPLATE).format(prompt)
-    conditioning = clip.encode_from_tokens_scheduled(clip.tokenize(text))
+    if conditioning is not None:
+      # CLIP Text Encode applied the text-to-image template; edits need it without the
+      # generation prompt.
+      conditioning = drop_generation_prompt(conditioning) if edit else conditioning
+    else:
+      text = (EDIT_TEMPLATE if edit else T2I_TEMPLATE).format(prompt)
+      conditioning = clip.encode_from_tokens_scheduled(clip.tokenize(text))
 
     if edit:
       latents, total_tokens, snapped = [], 0, []

@@ -117,6 +117,33 @@ def test_conditioning_node_edit():
     Ideogram46Conditioning.execute(clip, "x", 1024, 1024, "first reference", 1, image_1=img1)
 
 
+def test_conditioning_input_text_to_image_is_passed_through():
+  from ideogram46.nodes import Ideogram46Conditioning
+
+  clip = StubClip()
+  external = [[torch.randn(1, 12, 8), {"pooled_output": None, "attention_mask": torch.ones(1, 12)}]]
+  cond, latent, w, h = Ideogram46Conditioning.execute(clip, "ignored", 1024, 768, "first reference", 1,
+                                                      conditioning=external).result
+  assert clip.texts == []  # the prompt widget is not encoded
+  assert torch.equal(cond[0][0], external[0][0])
+  assert (w, h) == (1024, 768)
+
+
+def test_conditioning_input_edit_drops_generation_prompt():
+  from ideogram46.nodes import Ideogram46Conditioning
+
+  clip, vae = StubClip(), StubVae()
+  emb = torch.randn(1, 12, 8)
+  external = [[emb, {"pooled_output": None, "attention_mask": torch.ones(1, 12)}]]
+  cond, *_ = Ideogram46Conditioning.execute(clip, "ignored", 1024, 1024, "first reference", 1, vae=vae,
+                                            conditioning=external, image_1=torch.rand(1, 512, 512, 3)).result
+  assert clip.texts == []
+  assert torch.equal(cond[0][0], emb[:, :9])
+  assert cond[0][1]["attention_mask"].shape == (1, 9)
+  assert len(cond[0][1]["reference_latents"]) == 1
+  assert external[0][0].shape[1] == 12 and "reference_latents" not in external[0][1]  # input untouched
+
+
 def test_snapback_node_resizes_to_reference():
   from ideogram46.nodes import Ideogram46Snapback
 
