@@ -1,6 +1,6 @@
 {
   "1": {"class_type": "UNETLoader", "_meta": {"title": "Ideogram 4.6 model"},
-        "inputs": {"unet_name": "ideogram46_nf4_as_bf16.safetensors", "weight_dtype": "default"}},
+        "inputs": {"unet_name": "ideogram46_bf16.safetensors", "weight_dtype": "default"}},
   "2": {"class_type": "CLIPLoader", "_meta": {"title": "Qwen3-VL-8B (stock)"},
         "inputs": {"clip_name": "qwen3vl_8b_fp8_scaled.safetensors", "type": "ideogram4", "device": "default"}},
   "3": {"class_type": "VAELoader", "_meta": {"title": "Ideogram 4.6 VAE"},

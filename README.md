@@ -49,6 +49,10 @@ quantizes the attention and MLP weights of every block (ComfyUI scaled fp8, ~10 
 the rest stays bf16. A file converted from NF4 is named `ideogram46_nf4_as_bf16`: it is
 exactly the NF4 model, not the full-precision one.
 
+The workflows load `ideogram46_bf16`. In a same-seed comparison on an RTX 4090, fp8 was
+about 25% faster and nearly identical to bf16, and NF4 changed layout and details visibly.
+Pick fp8 in **Load Diffusion Model** for speed.
+
 ## Workflows
 
 `example_workflows/` has editor workflows (text-to-image and edit). ComfyUI lists them

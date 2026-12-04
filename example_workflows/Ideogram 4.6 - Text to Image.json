@@ -50,7 +50,7 @@
     "Node name for S&R": "UNETLoader"
    },
    "widgets_values": [
-    "ideogram46_nf4_as_bf16.safetensors",
+    "ideogram46_bf16.safetensors",
     "default"
    ],
    "title": "Ideogram 4.6 model"
