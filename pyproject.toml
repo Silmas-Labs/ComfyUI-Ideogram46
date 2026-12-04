@@ -3,7 +3,14 @@ name = "comfyui-ideogram46"
 version = "0.1.0"
 description = "Native ComfyUI support for Ideogram 4.6 dev open weights: model, reference-image editing, scheduler, snapback."
 requires-python = ">=3.10"
-dependencies = ["opencv-python-headless", "einops", "safetensors"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+# Optional: snapback uses OpenCV when installed (exactly the reference) and falls back to
+# scipy/numpy, which ship with ComfyUI. einops, safetensors and scipy come with ComfyUI.
+dependencies = ["opencv-python-headless"]
+
+[project.urls]
+Repository = "https://github.com/MR-444/ComfyUI-Ideogram46"
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"

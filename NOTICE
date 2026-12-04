@@ -1,0 +1,17 @@
+ComfyUI-Ideogram46
+Copyright 2026 Markus Reinke
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Parts of this software are ported from Ideogram's Ideogram 4.6 dev inference code
+(https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-code), licensed under the
+Apache License, Version 2.0, Copyright Ideogram, Inc.:
+  - ideogram46/model.py: reference-token packing and positions, the 4.6 additions to
+    the Ideogram 4 transformer
+  - ideogram46/sampling.py: the V4_6_TURBO_12 schedule, reference size snapping and
+    diff_snapback
+  - ideogram46/nodes.py: the prompt templates
+
+The model weights are not part of this software. Ideogram 4.6 dev is provided under
+and subject to the Ideogram Non-Commercial Model Agreement; download the weights from
+Ideogram and accept that agreement before use.

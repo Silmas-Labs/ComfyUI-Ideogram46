@@ -48,6 +48,23 @@ def test_snapback_matches_reference():
   assert alpha.shape == (96, 128)
 
 
+@pytest.mark.parametrize("shade_match", [True, False])
+def test_snapback_without_opencv_matches_reference(shade_match):
+  from PIL import Image
+  from ideogram4.snapback import diff_snapback
+
+  rng = np.random.default_rng(1)
+  yy, xx = np.mgrid[0:160, 0:200]
+  ref = np.stack([xx, yy, (xx + yy) // 2], -1).astype(np.uint8)  # smooth image, like a photo
+  out = ref.copy()
+  out[40:110, 50:150] = rng.integers(0, 255, (70, 100, 3), dtype=np.uint8)  # the "edit"
+  out = np.clip(out.astype(int) + 6 + rng.integers(-2, 3, out.shape), 0, 255).astype(np.uint8)  # drift + shade
+  theirs = np.asarray(diff_snapback(Image.fromarray(out), Image.fromarray(ref), shade_match=shade_match)).astype(int)
+  ours, _ = sampling.diff_snapback(out, ref, shade_match=shade_match, ops=sampling.snapback_ops(prefer_cv2=False))
+  diff = np.abs(ours.astype(int) - theirs)
+  assert diff.max() <= 1 and diff.mean() < 0.25, (diff.mean(), diff.max())  # rounding only
+
+
 def test_registry_picks_46_only_with_reference_weights():
   import comfy.model_detection
   import comfy.supported_models

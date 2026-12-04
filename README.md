@@ -18,14 +18,43 @@ conditioning. This pack adds the 4.6 parts on top of `comfy.ldm.ideogram4`:
 - **Ideogram 4.6 Snapback**: resizes an edit to its reference's exact size and restores
   the pixels the edit did not change.
 
+- **Ideogram 4.6 Convert Weights**: turns the Hugging Face download into ComfyUI files,
+  inside ComfyUI.
+
 Sampling is CFG-free: use **BasicGuider** (or cfg 1.0) with the **euler** sampler.
+
+This is a community project, not an official Ideogram product.
+
+## Install
+
+Requirements: a ComfyUI recent enough to support **Ideogram 4** natively (tested with
+ComfyUI 0.47.0), and a GPU that runs Ideogram 4 (an RTX 4090 with 24 GB runs bf16 and fp8;
+ComfyUI offloads what does not fit).
+
+1. Put this folder into `ComfyUI/custom_nodes/`, either way:
+   - **ZIP**: on GitHub, **Code → Download ZIP**, unpack into `custom_nodes/` (the folder
+     may be called `ComfyUI-Ideogram46-main`, which is fine);
+   - **git**: `git clone https://github.com/MR-444/ComfyUI-Ideogram46` inside `custom_nodes/`.
+2. Restart ComfyUI. The nodes appear under **Ideogram 4.6**.
+3. Download Ideogram 4.6 dev from Hugging Face (`ideogram-ai/Ideogram-4.6-dev`, or the
+   `-fp8` / `-nf4` repos) and accept its license there.
+4. Convert it once with the **Ideogram 4.6 - Convert Weights** template (below).
+5. Put the Qwen3-VL 8B text encoder that ComfyUI uses for Ideogram 4
+   (`qwen3vl_8b_fp8_scaled.safetensors`) into `models/text_encoders/`, if it is not there
+   yet. The converter's report tells you.
+6. Open **Templates → ComfyUI-Ideogram46 → Ideogram 4.6 - Text to Image** or **- Edit**.
+
+No extra Python packages are needed. If `opencv-python-headless` is installed (ComfyUI
+Manager installs it from `requirements.txt`), Snapback uses OpenCV exactly like the
+reference code; otherwise it uses scipy, which ships with ComfyUI (differences of at
+most 1/255 per pixel).
 
 ## Files
 
 | ComfyUI folder | File | From |
 |---|---|---|
-| `diffusion_models/` | `ideogram46_bf16.safetensors` (or `_fp8`, `_nf4_as_bf16`) | `tools/convert_ideogram46.py` |
-| `vae/` | `ideogram46_vae.safetensors` | `tools/convert_ideogram46.py` |
+| `diffusion_models/` | `ideogram46_bf16.safetensors` (or `_fp8`, `_nf4_as_bf16`) | the Convert Weights node or `tools/convert_ideogram46.py` |
+| `vae/` | `ideogram46_vae.safetensors` | the Convert Weights node or `tools/convert_ideogram46.py` |
 | `text_encoders/` | `qwen3vl_8b_fp8_scaled.safetensors` (stock Qwen3-VL-8B) | the same file ComfyUI uses for Ideogram 4 |
 
 **Use the converted VAE.** The 4.6 VAE is not `flux2-vae`, and its latent statistics
@@ -54,8 +83,8 @@ installed.
 ### Command line
 
 ```bash
-python tools/convert_ideogram46.py --src C:/GitHub/Ideogram-4.6-dev --comfy-models C:/GitHub/ComfyUI/models --format bf16
-python tools/convert_ideogram46.py --src C:/GitHub/Ideogram-4.6-dev --comfy-models C:/GitHub/ComfyUI/models --format fp8 --skip-vae
+python tools/convert_ideogram46.py --src /path/to/Ideogram-4.6-dev --comfy-models /path/to/ComfyUI/models --format bf16
+python tools/convert_ideogram46.py --src /path/to/Ideogram-4.6-dev --comfy-models /path/to/ComfyUI/models --format fp8 --skip-vae
 ```
 
 Works from the bf16, fp8 or nf4 weights repo (NF4 is dequantized with plain torch, no
@@ -97,6 +126,11 @@ Prompting: plain text works; structured JSON captions work better (see the refer
 repo's `docs/prompting.md`). For multiple references, refer to them by position ("put
 the jacket from image 1 on the model from image 2").
 
+Seed variety is low: 4.6 dev is distilled, so different seeds of one prompt give similar
+images, especially for short prompts. Ideogram's own pipeline gets its variety from the
+magic-prompt step, which writes a different caption per seed. For variety here, vary
+the caption, not the seed.
+
 ## Verification
 
 `tests/` compares this implementation with the reference code (Ideogram-4.6-dev-code):
@@ -119,4 +153,10 @@ magic prompt (write JSON captions yourself or with an LLM node).
 
 ## License
 
-The Ideogram 4.6 dev weights are under the Ideogram 4.6 Non-Commercial license.
+The code is licensed under the [Apache License 2.0](LICENSE). Parts are ported from
+Ideogram's Apache-2.0 inference code; see [NOTICE](NOTICE).
+
+The Ideogram 4.6 dev **weights are not included** and have their own license: the
+Ideogram Non-Commercial Model Agreement (non-commercial use, plus commercial use for
+companies under US$1M annual revenue). Download them from Ideogram and accept that
+agreement before use.

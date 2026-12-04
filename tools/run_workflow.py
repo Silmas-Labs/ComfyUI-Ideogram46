@@ -1,6 +1,6 @@
 """Run an API-format workflow on a ComfyUI server and download the images it saves.
 
-    python tools/run_workflow.py workflows/ideogram46_edit_api.json --server http://fireengine:8188 \
+    python tools/run_workflow.py workflows/ideogram46_edit_api.json --server http://127.0.0.1:8188 \
         --image 4=photo.png --set 5.prompt="make the coat green" --set 7.noise_seed=3 --out results/
 """
 
@@ -34,7 +34,7 @@ def parse_value(text: str):
 def main() -> None:
   ap = argparse.ArgumentParser()
   ap.add_argument("workflow", type=Path)
-  ap.add_argument("--server", default="http://fireengine:8188")
+  ap.add_argument("--server", default="http://127.0.0.1:8188")
   ap.add_argument("--image", action="append", default=[], metavar="NODE=PATH",
                   help="Upload PATH and set it as the image of LoadImage node NODE.")
   ap.add_argument("--set", action="append", default=[], metavar="NODE.INPUT=VALUE",
