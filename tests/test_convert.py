@@ -1,16 +1,13 @@
 """Converter: synthetic NF4 / split-qkv checkpoint -> streamed safetensors (bf16 and fp8)."""
 
 import json
-import sys
-from pathlib import Path
 
 import pytest
 import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import convert_ideogram46 as conv  # noqa: E402
+from ideogram46 import convert as conv
 
 NF4_MAP = torch.tensor([-1.0, -0.6962, -0.5251, -0.3949, -0.2844, -0.1848, -0.0911, 0.0,
                         0.0796, 0.1609, 0.2461, 0.3379, 0.4407, 0.5626, 0.7230, 1.0])
@@ -94,3 +91,70 @@ def test_convert_fp8_is_comfy_mixed_precision(fake_src, tmp_path):
   marker = bytes(f.get_tensor("layers.0.attention.qkv.comfy_quant").tolist())
   assert marker == b'{"format": "float8_e4m3fn"}'
   assert f.get_tensor("layers.0.attention.qkv.weight_scale").shape == ()
+
+
+def _add_vae(src):
+  (src / "vae").mkdir(exist_ok=True)
+  save_file({"bn.running_mean": torch.arange(128.0), "bn.running_var": torch.ones(128),
+             "decoder.conv_in.weight": torch.randn(4, 4)}, str(src / "vae" / "diffusion_pytorch_model.safetensors"))
+
+
+def test_resolve_source_accepts_pasted_paths(fake_src):
+  src, *_ = fake_src
+  _add_vae(src)
+  for text in (str(src), f'"{src}"', f"  {src / 'transformer'}  ", str(src / "vae" / "diffusion_pytorch_model.safetensors")):
+    assert conv.resolve_source(text) == src
+  with pytest.raises(ValueError, match="not found"):
+    conv.resolve_source(str(src / "nope" / "deeper" / "x"))
+  with pytest.raises(ValueError, match="transformer/ and vae/"):
+    conv.resolve_source(str(src.parent))
+  with pytest.raises(ValueError, match="Enter the folder"):
+    conv.resolve_source('  ""  ')
+
+
+def test_source_precision_and_names(fake_src):
+  src, *_ = fake_src
+  assert conv.source_precision(src) == "nf4"
+  assert conv.transformer_file_name("nf4", "bf16") == "ideogram46_nf4_as_bf16.safetensors"
+  assert conv.transformer_file_name("bf16", "fp8") == "ideogram46_fp8.safetensors"
+
+
+def test_cancel_removes_partial_file(fake_src, tmp_path):
+  src, *_ = fake_src
+  out = tmp_path / "cancelled.safetensors"
+
+  def cancel(done, total):
+    raise KeyboardInterrupt
+
+  with pytest.raises(KeyboardInterrupt):
+    conv.convert_transformer(src, out, "bf16", "cpu", cancel)
+  assert not out.exists() and not out.with_suffix(".safetensors.partial").exists()
+
+
+def test_convert_node(fake_src, tmp_path, monkeypatch):
+  import folder_paths
+
+  from ideogram46.convert_node import Ideogram46ConvertWeights
+
+  src, _, expected = fake_src
+  _add_vae(src)
+  models = tmp_path / "models"
+  monkeypatch.setattr(folder_paths, "models_dir", str(models))
+  # like ComfyUI: diffusion_models lists the legacy unet folder first
+  monkeypatch.setattr(folder_paths, "get_folder_paths",
+                      lambda kind: [str(models / "unet"), str(models / kind)] if kind == "diffusion_models"
+                      else [str(models / kind)])
+  monkeypatch.setattr(folder_paths, "get_filename_list", lambda kind: ["qwen3vl_8b_fp8_scaled.safetensors"])
+
+  report = Ideogram46ConvertWeights.execute(f'"{src}"', "bf16", True, False).result[0]
+  model = models / "diffusion_models" / "ideogram46_nf4_as_bf16.safetensors"
+  vae = models / "vae" / "ideogram46_vae.safetensors"
+  assert model.exists() and vae.exists()
+  assert "written" in report and "qwen3vl_8b_fp8_scaled.safetensors found" in report
+  with safe_open(str(model), "pt") as f:
+    assert torch.equal(f.get_tensor("ref_latent_proj.weight"), expected.to(torch.bfloat16))
+  with safe_open(str(vae), "pt") as f:
+    assert f.get_tensor("bn.running_mean")[:4].tolist() == [0.0, 32.0, 64.0, 96.0]  # (pi,pj,c) -> (c,pi,pj)
+
+  again = Ideogram46ConvertWeights.execute(str(src), "bf16", True, False).result[0]
+  assert again.count("already exists") == 2

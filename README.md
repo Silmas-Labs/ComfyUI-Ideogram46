@@ -38,6 +38,21 @@ so no 4.6-specific text encoder file is needed. Load it with **Load CLIP**, type
 
 ## Converting the weights
 
+### In ComfyUI (no command line)
+
+1. Download Ideogram 4.6 dev from Hugging Face (`Ideogram-4.6-dev`, `-fp8` or `-nf4`).
+2. Open **Templates → ComfyUI-Ideogram46 → Ideogram 4.6 - Convert Weights**.
+3. Paste the path of the download (the folder with `transformer/` and `vae/`) into
+   `weights_folder`, pick `bf16` or `fp8`, and click **Run**.
+4. Press **R** (or reload the page) so the loaders list the new files.
+
+The node writes into `models/diffusion_models` and `models/vae` of this ComfyUI, shows a
+progress bar, and can be cancelled (no half-written file stays behind). Existing files
+are skipped unless `overwrite` is on. Its report also says whether the text encoder is
+installed.
+
+### Command line
+
 ```bash
 python tools/convert_ideogram46.py --src C:/GitHub/Ideogram-4.6-dev --comfy-models C:/GitHub/ComfyUI/models --format bf16
 python tools/convert_ideogram46.py --src C:/GitHub/Ideogram-4.6-dev --comfy-models C:/GitHub/ComfyUI/models --format fp8 --skip-vae
@@ -55,7 +70,7 @@ Pick fp8 in **Load Diffusion Model** for speed.
 
 ## Workflows
 
-`example_workflows/` has editor workflows (text-to-image and edit). ComfyUI lists them
+`example_workflows/` has editor workflows (text-to-image, edit, convert weights). ComfyUI lists them
 under **Templates** (custom nodes → ComfyUI-Ideogram46); you can also drag a file onto the
 canvas. `workflows/` has the same graphs in API format, for scripts and apps
 (`tools/run_workflow.py` posts one to `/prompt`). The edit graph:

@@ -229,4 +229,6 @@ class Ideogram46Snapback(io.ComfyNode):
 class Ideogram46Extension(ComfyExtension):
   @override
   async def get_node_list(self) -> list[type[io.ComfyNode]]:
-    return [Ideogram46Conditioning, Ideogram46Scheduler, Ideogram46Snapback]
+    from .convert_node import Ideogram46ConvertWeights
+
+    return [Ideogram46Conditioning, Ideogram46Scheduler, Ideogram46Snapback, Ideogram46ConvertWeights]
