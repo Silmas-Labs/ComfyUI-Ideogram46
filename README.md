@@ -101,7 +101,8 @@ Pick fp8 in **Load Diffusion Model** for speed.
 
 `example_workflows/` has editor workflows (text-to-image, edit, convert weights). ComfyUI lists them
 under **Templates** (custom nodes → ComfyUI-Ideogram46); you can also drag a file onto the
-canvas. `workflows/` has the same graphs in API format, for scripts and apps
+canvas. `api_workflows/` has the same graphs in API format, for scripts and apps (not named
+`workflows/`, which ComfyUI would list as templates)
 (`tools/run_workflow.py` posts one to `/prompt`). The edit graph:
 
 ```
@@ -118,7 +119,7 @@ Ideogram 4.6 Conditioning has an optional `conditioning` input: connect a standa
 Text Encode** (same CLIP, type `ideogram4`) and the node's own prompt field is ignored.
 For edits the node drops the trailing `<|im_start|>assistant\n` (3 tokens) from that
 encoding. Qwen3-VL is causal, so the result equals encoding the edit template directly; an
-edit run both ways with the same seed gives bit-identical images. `workflows/app/` has
+edit run both ways with the same seed gives bit-identical images. `api_workflows/app/` has
 API-format graphs for this route, with the size from a `ResolutionSelector`
 (multiple 16).
 

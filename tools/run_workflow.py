@@ -1,6 +1,6 @@
 """Run an API-format workflow on a ComfyUI server and download the images it saves.
 
-    python tools/run_workflow.py workflows/ideogram46_edit_api.json --server http://127.0.0.1:8188 \
+    python tools/run_workflow.py api_workflows/ideogram46_edit_api.json --server http://127.0.0.1:8188 \
         --image 4=photo.png --set 5.prompt="make the coat green" --set 7.noise_seed=3 --out results/
 """
 
