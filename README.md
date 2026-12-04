@@ -34,7 +34,7 @@ ComfyUI offloads what does not fit).
 1. Put this folder into `ComfyUI/custom_nodes/`, either way:
    - **ZIP**: on GitHub, **Code → Download ZIP**, unpack into `custom_nodes/` (the folder
      may be called `ComfyUI-Ideogram46-main`, which is fine);
-   - **git**: `git clone https://github.com/MR-444/ComfyUI-Ideogram46` inside `custom_nodes/`.
+   - **git**: `git clone https://github.com/Silmas-Labs/ComfyUI-Ideogram46` inside `custom_nodes/`.
 2. Restart ComfyUI. The nodes appear under **Ideogram 4.6**.
 3. Download Ideogram 4.6 dev from Hugging Face (`ideogram-ai/Ideogram-4.6-dev`, or the
    `-fp8` / `-nf4` repos) and accept its license there.

@@ -10,7 +10,7 @@ license-files = ["LICENSE", "NOTICE"]
 dependencies = ["opencv-python-headless"]
 
 [project.urls]
-Repository = "https://github.com/MR-444/ComfyUI-Ideogram46"
+Repository = "https://github.com/Silmas-Labs/ComfyUI-Ideogram46"
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
