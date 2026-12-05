@@ -1,8 +1,8 @@
 {
  "id": "58bf38f7-317b-412e-9a65-a1feb52206d5",
  "revision": 0,
- "last_node_id": 13,
- "last_link_id": 17,
+ "last_node_id": 14,
+ "last_link_id": 19,
  "nodes": [
   {
    "id": 1,
@@ -100,7 +100,8 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      1
+      1,
+      18
      ],
      "slot_index": 0
     }
@@ -297,6 +298,12 @@
      "name": "image_5",
      "type": "IMAGE",
      "link": null
+    },
+    {
+     "name": "conditioning",
+     "shape": 7,
+     "type": "CONDITIONING",
+     "link": 19
     }
    ],
    "outputs": [
@@ -337,7 +344,7 @@
     "Node name for S&R": "Ideogram46Conditioning"
    },
    "widgets_values": [
-    "change the bicycle to deep green, keep everything else the same",
+    "",
     1024,
     1024,
     "first reference",
@@ -800,6 +807,52 @@
    "widgets_values": [
     "ideogram46/edit"
    ]
+  },
+  {
+   "id": 14,
+   "type": "CLIPTextEncode",
+   "title": "Prompt (plain text or JSON caption)",
+   "pos": [
+    380,
+    480
+   ],
+   "size": [
+    400,
+    200
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "clip",
+     "type": "CLIP",
+     "link": 18
+    },
+    {
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "widgets_values": [
+    "change the bicycle to deep green, keep everything else the same"
+   ]
   }
  ],
  "links": [
@@ -938,6 +991,22 @@
    13,
    0,
    "IMAGE"
+  ],
+  [
+   18,
+   2,
+   0,
+   14,
+   0,
+   "CLIP"
+  ],
+  [
+   19,
+   14,
+   0,
+   5,
+   12,
+   "CONDITIONING"
   ]
  ],
  "groups": [],

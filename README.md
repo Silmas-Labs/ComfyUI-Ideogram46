@@ -43,7 +43,7 @@ ComfyUI offloads what does not fit).
 5. Put the Qwen3-VL 8B text encoder that ComfyUI uses for Ideogram 4
    (`qwen3vl_8b_fp8_scaled.safetensors`) into `models/text_encoders/`, if it is not there
    yet. The converter's report tells you.
-6. Open **Templates → ComfyUI-Ideogram46 → Ideogram 4.6 - Text to Image** or **- Edit**.
+6. Open **Templates → Extensions → ComfyUI-Ideogram46 → Ideogram 4.6 - Text to Image** or **- Edit**.
 
 No extra Python packages are needed. If `opencv-python-headless` is installed (ComfyUI
 Manager installs it from `requirements.txt`), Snapback uses OpenCV exactly like the
@@ -71,7 +71,7 @@ so no 4.6-specific text encoder file is needed. Load it with **Load CLIP**, type
 ### In ComfyUI (no command line)
 
 1. Download Ideogram 4.6 dev from Hugging Face (`Ideogram-4.6-dev`, `-fp8` or `-nf4`).
-2. Open **Templates → ComfyUI-Ideogram46 → Ideogram 4.6 - Convert Weights**.
+2. Open **Templates → Extensions → ComfyUI-Ideogram46 → Ideogram 4.6 - Convert Weights**.
 3. Paste the path of the download (the folder with `transformer/` and `vae/`) into
    `weights_folder`, pick `bf16` or `fp8`, and click **Run**.
 4. Press **R** (or reload the page) so the loaders list the new files.
@@ -101,23 +101,30 @@ Pick fp8 in **Load Diffusion Model** for speed.
 ## Workflows
 
 `example_workflows/` has editor workflows (text-to-image, edit, convert weights). ComfyUI lists them
-under **Templates** (custom nodes → ComfyUI-Ideogram46); you can also drag a file onto the
+under **Templates → Extensions → ComfyUI-Ideogram46**; you can also drag a file onto the
 canvas. `api_workflows/` has the same graphs in API format, for scripts and apps (not named
 `workflows/`, which ComfyUI would list as templates)
 (`tools/run_workflow.py` posts one to `/prompt`). The edit graph:
 
 ```
-Load Image ─┬─────────────────────────────────────────────┐
-            ▼                                             ▼
-Load CLIP ─► Ideogram 4.6 Conditioning ─► BasicGuider ─► SamplerCustomAdvanced ─► VAE Decode ─► Ideogram 4.6 Snapback ─► Save
-Load VAE ──┘        │ width/height ─► Ideogram 4.6 Scheduler ─┘ (sigmas)   ▲ latent
-                    └───────────────────────────────────────────────────────┘
+Load Image ───────────────┬─────────────────────────────────────────────┐
+                          ▼                                             ▼
+Load CLIP ─► CLIP Text Encode ─► Ideogram 4.6 Conditioning ─► BasicGuider ─► SamplerCustomAdvanced ─► VAE Decode ─► Ideogram 4.6 Snapback ─► Save
+Load VAE ────────────────┘        │ width/height ─► Ideogram 4.6 Scheduler ─┘ (sigmas)   ▲ latent
+                                  └───────────────────────────────────────────────────────┘
 ```
+
+The prompt goes into the **CLIP Text Encode** node (plain text or a JSON caption). In
+text-to-image, ComfyUI's built-in **Resolution Selector** sets the size (aspect ratio and
+megapixels, sides multiples of 16); an edit takes the size of its first image. The
+templates are built that way so that **Export (API)** gives a workflow that apps which fill
+CLIP Text Encode and Resolution Selector can run as it is.
 
 ### Apps that fill CLIP Text Encode
 
 Ideogram 4.6 Conditioning has an optional `conditioning` input: connect a standard **CLIP
 Text Encode** (same CLIP, type `ideogram4`) and the node's own prompt field is ignored.
+Without it, the node encodes its own prompt field.
 For edits the node drops the trailing `<|im_start|>assistant\n` (3 tokens) from that
 encoding. Qwen3-VL is causal, so the result equals encoding the edit template directly; an
 edit run both ways with the same seed gives bit-identical images. `api_workflows/EmberForge/`
