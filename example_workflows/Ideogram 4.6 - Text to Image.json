@@ -703,7 +703,7 @@
     "Node name for S&R": "CLIPTextEncode"
    },
    "widgets_values": [
-    "A red vintage bicycle leaning against a sunlit yellow brick wall, a small enamel sign above it reads \"IDEOGRAM 4.6\", warm late-afternoon light, 35mm photo"
+    "{\"high_level_description\":\"A red fox in a yellow raincoat reads a newspaper at a rainy tram stop at night; the headline reads \\\"FOX WINS AGAIN\\\".\",\"style_description\":{\"aesthetics\":\"cinematic, playful\",\"lighting\":\"neon reflections on wet asphalt\",\"photo\":\"35mm, f/2\",\"medium\":\"photograph\"},\"compositional_deconstruction\":{\"background\":\"A rainy street at night with a lit tram shelter.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,300,950,700],\"desc\":\"The fox, upright, holding an open newspaper\"},{\"type\":\"text\",\"bbox\":[330,370,410,630],\"text\":\"FOX WINS AGAIN\",\"desc\":\"Bold black headline\"}]}}"
    ]
   },
   {

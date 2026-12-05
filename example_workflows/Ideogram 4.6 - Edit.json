@@ -851,7 +851,7 @@
     "Node name for S&R": "CLIPTextEncode"
    },
    "widgets_values": [
-    "change the bicycle to deep green, keep everything else the same"
+    "{\"instruction_caption\":{\"high_level_instruction\":\"Add a wicker basket full of sunflowers to the front of the bicycle in image 1.\",\"content_change_instructions\":[{\"type\":\"object\",\"desc\":\"A wicker basket full of bright yellow sunflowers sits on the bicycle's front rack.\"}],\"content_that_stay_the_same\":[{\"type\":\"scene\",\"desc\":\"Everything else in image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style\",\"desc\":\"The lighting and photo style of image 1.\"}]}}"
    ]
   }
  ],

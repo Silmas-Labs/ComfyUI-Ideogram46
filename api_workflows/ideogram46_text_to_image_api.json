@@ -7,7 +7,7 @@
         "inputs": {"vae_name": "ideogram46_vae.safetensors"}},
   "4": {"class_type": "CLIPTextEncode", "_meta": {"title": "Prompt (plain text or JSON caption)"},
         "inputs": {"clip": ["2", 0],
-                   "text": "A red vintage bicycle leaning against a sunlit yellow brick wall, a small enamel sign above it reads \"IDEOGRAM 4.6\", warm late-afternoon light, 35mm photo"}},
+                   "text": "{\"high_level_description\":\"A red fox in a yellow raincoat reads a newspaper at a rainy tram stop at night; the headline reads \\\"FOX WINS AGAIN\\\".\",\"style_description\":{\"aesthetics\":\"cinematic, playful\",\"lighting\":\"neon reflections on wet asphalt\",\"photo\":\"35mm, f/2\",\"medium\":\"photograph\"},\"compositional_deconstruction\":{\"background\":\"A rainy street at night with a lit tram shelter.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,300,950,700],\"desc\":\"The fox, upright, holding an open newspaper\"},{\"type\":\"text\",\"bbox\":[330,370,410,630],\"text\":\"FOX WINS AGAIN\",\"desc\":\"Bold black headline\"}]}}"}},
   "5": {"class_type": "Ideogram46Conditioning",
         "inputs": {"clip": ["2", 0], "vae": ["3", 0], "conditioning": ["4", 0], "prompt": "",
                    "width": ["12", 0], "height": ["12", 1], "size_from": "first reference", "batch_size": 1}},

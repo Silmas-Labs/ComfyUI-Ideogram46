@@ -7,7 +7,7 @@
         "inputs": {"vae_name": "ideogram46_vae.safetensors"}},
   "4": {"class_type": "LoadImage", "_meta": {"title": "Image to edit"}, "inputs": {"image": "ideogram46_bicycle.png"}},
   "14": {"class_type": "CLIPTextEncode", "_meta": {"title": "Edit instruction (plain text or JSON caption)"},
-         "inputs": {"clip": ["2", 0], "text": "change the bicycle to deep green, keep everything else the same"}},
+         "inputs": {"clip": ["2", 0], "text": "{\"instruction_caption\":{\"high_level_instruction\":\"Add a wicker basket full of sunflowers to the front of the bicycle in image 1.\",\"content_change_instructions\":[{\"type\":\"object\",\"desc\":\"A wicker basket full of bright yellow sunflowers sits on the bicycle's front rack.\"}],\"content_that_stay_the_same\":[{\"type\":\"scene\",\"desc\":\"Everything else in image 1.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style\",\"desc\":\"The lighting and photo style of image 1.\"}]}}"}},
   "5": {"class_type": "Ideogram46Conditioning",
         "inputs": {"clip": ["2", 0], "vae": ["3", 0], "image_1": ["4", 0], "conditioning": ["14", 0], "prompt": "",
                    "width": 1024, "height": 1024, "size_from": "first reference", "batch_size": 1}},

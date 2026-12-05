@@ -120,6 +120,13 @@ megapixels, sides multiples of 16); an edit takes the size of its first image. T
 templates are built that way so that **Export (API)** gives a workflow that apps which fill
 CLIP Text Encode and Resolution Selector can run as it is.
 
+**JSON captions and dynamic prompts.** CLIP Text Encode's text field has dynamic prompts:
+when you queue or export, ComfyUI's frontend turns every `{a|b}` into a random choice and
+removes `//` comments, which would strip all braces from a JSON caption. This pack ships a
+small frontend extension (`web/json_captions.js`) that sends the text exactly as written
+when the whole field is a JSON object; any other text, including real dynamic prompts,
+is processed as before. After installing or updating the pack, reload the browser page.
+
 ### Apps that fill CLIP Text Encode
 
 Ideogram 4.6 Conditioning has an optional `conditioning` input: connect a standard **CLIP
