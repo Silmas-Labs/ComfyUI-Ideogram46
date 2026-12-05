@@ -120,9 +120,9 @@ Ideogram 4.6 Conditioning has an optional `conditioning` input: connect a standa
 Text Encode** (same CLIP, type `ideogram4`) and the node's own prompt field is ignored.
 For edits the node drops the trailing `<|im_start|>assistant\n` (3 tokens) from that
 encoding. Qwen3-VL is causal, so the result equals encoding the edit template directly; an
-edit run both ways with the same seed gives bit-identical images. `api_workflows/app/` has
-API-format graphs for this route, with the size from a `ResolutionSelector`
-(multiple 16):
+edit run both ways with the same seed gives bit-identical images. `api_workflows/EmberForge/`
+has API-format graphs for this route, made for the EmberForge app, with the size from a
+`ResolutionSelector` (multiple 16):
 
 - `Ideogram46-Sample.json`: text-to-image;
 - `Ideogram46-Edit-Sample.json`, `Ideogram46-Edit-Multi-Sample.json`: edits with one or up
