@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-ideogram46"
-version = "0.1.0"
+version = "0.2.0"
 description = "Native ComfyUI support for Ideogram 4.6 dev open weights: model, reference-image editing, scheduler, snapback."
 requires-python = ">=3.10"
 license = "Apache-2.0"

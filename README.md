@@ -177,6 +177,23 @@ detail, 0.5 keeps the layout and redraws details, 0.75 keeps the rough layout, 1
 new image. With the image also connected as `image_1`, the model follows it much more
 closely at the same `denoise`.
 
+## Speed and resolution
+
+Ideogram 4.6 dev renders any size with both sides multiples of 16, each side at least
+256 px, at most 4096×4096 px in total (16.8 MP), aspect ratios up to 6:1. Measured on an
+RTX 4090 (24 GB) with the bf16 model, 12 steps, model already loaded:
+
+| Output | Megapixels | Time |
+|---|---|---|
+| 1024×1024 | 1.0 | ≈ 10 s (fp8 ≈ 8 s) |
+| 2512×1680 (edit, with SageAttention) | 4.2 | ≈ 45 s |
+| 3840×2160 | 8.3 | ≈ 150 s |
+| 4096×4096 | 16.8 | ≈ 540 s |
+
+Time grows faster than the pixel count (attention over all image tokens), so above about
+4 MP each step up costs much more. Nothing ran out of memory; ComfyUI offloads what does
+not fit.
+
 ## Verification
 
 `tests/` compares this implementation with the reference code (Ideogram-4.6-dev-code):

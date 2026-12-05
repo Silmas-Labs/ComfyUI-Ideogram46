@@ -22,7 +22,6 @@ import torch
 import torch.nn.functional as F
 
 from comfy.ldm.ideogram4.model import (
-  IMAGE_POSITION_OFFSET,
   LLM_TOKEN_INDICATOR,
   OUTPUT_IMAGE_INDICATOR,
   SEQUENCE_PADDING_INDICATOR,
