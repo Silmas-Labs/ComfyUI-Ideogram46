@@ -122,7 +122,15 @@ For edits the node drops the trailing `<|im_start|>assistant\n` (3 tokens) from 
 encoding. Qwen3-VL is causal, so the result equals encoding the edit template directly; an
 edit run both ways with the same seed gives bit-identical images. `api_workflows/app/` has
 API-format graphs for this route, with the size from a `ResolutionSelector`
-(multiple 16).
+(multiple 16):
+
+- `Ideogram46-Sample.json`: text-to-image;
+- `Ideogram46-Edit-Sample.json`, `Ideogram46-Edit-Multi-Sample.json`: edits with one or up
+  to five images;
+- `Ideogram46-Edit-Upscale-Sample.json`: an edit of a **small** image: 4x-UltraSharp,
+  then scaled to 4 MP before the edit (see [Output size of edits](#output-size-of-edits));
+- `Ideogram46-Img2Img-Sample.json`: img2img at `denoise` 0.5, the image scaled to 4 MP.
+  The result is only as sharp as the input: a small image scaled up stays soft.
 
 Prompting: plain text works; structured JSON captions work better (see the reference
 repo's `docs/prompting.md`). For multiple references, refer to them by position ("put

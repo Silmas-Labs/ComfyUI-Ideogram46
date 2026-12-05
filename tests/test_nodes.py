@@ -39,6 +39,35 @@ def test_denoise_takes_the_tail_of_a_longer_schedule():
   assert sampling.ideogram46_sigmas(steps, w, h, denoise=0.0).numel() == 0
 
 
+def test_denoise_is_optional_so_older_api_workflows_validate():
+  from ideogram46.nodes import Ideogram46Scheduler
+
+  denoise = next(i for i in Ideogram46Scheduler.define_schema().inputs if i.id == "denoise")
+  assert denoise.optional
+  assert torch.equal(Ideogram46Scheduler.execute(12, 1024, 1024, 1.25, 2.25, 0.25, False).result[0],
+                     sampling.ideogram46_sigmas(12, 1024, 1024))
+
+
+def test_api_workflows_set_every_required_input():
+  import json
+  from pathlib import Path
+
+  from ideogram46 import nodes
+
+  ours = {c.define_schema().node_id: c for c in (nodes.Ideogram46Conditioning, nodes.Ideogram46Scheduler,
+                                                  nodes.Ideogram46Snapback)}
+  files = sorted((Path(__file__).resolve().parents[1] / "api_workflows").rglob("*.json"))
+  assert files
+  for path in files:
+    for node_id, node in json.loads(path.read_text(encoding="utf-8")).items():
+      cls = ours.get(node["class_type"])
+      if cls is None:
+        continue
+      required = {i.id for i in cls.define_schema().inputs if not i.optional}
+      missing = required - set(node["inputs"])
+      assert not missing, f"{path.name} node {node_id} ({node['class_type']}) lacks {sorted(missing)}"
+
+
 def test_snap_reference_size_matches_reference():
   from ideogram4.pipeline_ideogram4_6 import Ideogram4_6PipelineConfig, _snap_reference_size
 
