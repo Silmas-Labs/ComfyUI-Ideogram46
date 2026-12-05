@@ -212,3 +212,19 @@ def test_snapback_node_resizes_to_reference():
   image, edited = Ideogram46Snapback.execute(gen, ref, True, 15.0, 8.0, 60.0, True).result
   assert image.shape == (1, 750, 1000, 3)
   assert edited.shape == (1, 750, 1000)
+
+
+def test_fit_output_size_shrinks_resolution_selector_16mp_sizes():
+  import math
+  ratios = [(1, 1), (2, 3), (3, 2), (3, 4), (4, 3), (9, 16), (16, 9), (21, 9)]
+  for a, b in ratios:  # Resolution Selector's formula at 16 MP, multiple 16
+    scale = math.sqrt(16 * 1024 * 1024 / (a * b))
+    w, h = round(a * scale / 16) * 16, round(b * scale / 16) * 16
+    fw, fh = sampling.fit_output_size(w, h)
+    assert fw * fh <= sampling.MAX_PIXELS and fw % 16 == 0 and fh % 16 == 0
+    assert abs((fw / fh) / (w / h) - 1) < 0.005  # within 0.5 % of the requested aspect
+    sampling.check_image_size("fitted", fw, fh)
+    if w * h <= sampling.MAX_PIXELS:
+      assert (fw, fh) == (w, h)
+  assert sampling.fit_output_size(3344, 5024) == (3328, 5008)
+  assert sampling.fit_output_size(1024, 1024) == (1024, 1024)

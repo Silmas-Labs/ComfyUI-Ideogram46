@@ -187,19 +187,24 @@ closely at the same `denoise`.
 ## Speed and resolution
 
 Ideogram 4.6 dev renders any size with both sides multiples of 16, each side at least
-256 px, at most 4096×4096 px in total (16.8 MP), aspect ratios up to 6:1. Measured on an
+256 px, at most 4096×4096 px in total (16.8 MP), aspect ratios up to 6:1. Resolution
+Selector's 16 MP can come out a little over that limit (2:3 gives 3344×5024); the
+Conditioning node then uses the nearest size that fits (3328×5008). Measured on an
 RTX 4090 (24 GB) with the bf16 model, 12 steps, model already loaded:
 
 | Output | Megapixels | Time |
 |---|---|---|
 | 1024×1024 | 1.0 | ≈ 10 s (fp8 ≈ 8 s) |
 | 2512×1680 (edit, with SageAttention) | 4.2 | ≈ 45 s |
-| 3840×2160 | 8.3 | ≈ 150 s |
-| 4096×4096 | 16.8 | ≈ 540 s |
+| 3840×2160 (PyTorch attention) | 8.3 | ≈ 150 s |
+| 4096×4096 (PyTorch attention) | 16.8 | ≈ 540 s |
+| 3328×5008 (2:3, with SageAttention) | 16.7 | ≈ 190 s |
+| 3328×5008 (2:3, PyTorch attention) | 16.7 | ≈ 510 s |
 
 Time grows faster than the pixel count (attention over all image tokens), so above about
-4 MP each step up costs much more. Nothing ran out of memory; ComfyUI offloads what does
-not fit.
+4 MP each step up costs much more, and an attention node such as SageAttention matters
+most there: at 16 MP it cut a step from ≈ 35 s to ≈ 14 s. Nothing ran out of memory;
+ComfyUI offloads what does not fit.
 
 ## Verification
 

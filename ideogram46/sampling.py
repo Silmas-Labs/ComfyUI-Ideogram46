@@ -59,6 +59,24 @@ def ideogram46_sigmas(steps: int, width: int, height: int, mu: float = DEFAULT_M
   return sigmas
 
 
+def fit_output_size(width: int, height: int) -> tuple[int, int]:
+  """Shrink a size that is over MAX_PIXELS to the closest fitting multiple-of-16 size.
+
+  Resolution Selector rounds each side to the nearest multiple of 16, so "16 MP" can come
+  out slightly above 4096x4096 (2:3 gives 3344x5024). Sizes within the limit are returned
+  unchanged.
+  """
+  if width * height <= MAX_PIXELS:
+    return width, height
+  scale = math.sqrt(MAX_PIXELS / float(width * height))
+  m = OUTPUT_MULTIPLE
+  sides_w = {math.floor(width * scale / m) * m, math.ceil(width * scale / m) * m}
+  sides_h = {math.floor(height * scale / m) * m, math.ceil(height * scale / m) * m}
+  candidates = [(w, h) for w in sides_w for h in sides_h if w * h <= MAX_PIXELS]
+  aspect = width / height
+  return min(candidates, key=lambda c: (abs(c[0] / c[1] - aspect), -c[0] * c[1]))
+
+
 def check_image_size(name: str, width: int, height: int) -> None:
   if (min(width, height) < MIN_SIDE or max(width, height) > MAX_SIDE or width * height > MAX_PIXELS
       or max(width, height) > MAX_ASPECT * min(width, height)):

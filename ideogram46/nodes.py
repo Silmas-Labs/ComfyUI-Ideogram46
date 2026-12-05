@@ -129,6 +129,10 @@ class Ideogram46Conditioning(io.ComfyNode):
 
     if width % sampling.OUTPUT_MULTIPLE or height % sampling.OUTPUT_MULTIPLE:
       raise ValueError(f"output size {width}x{height} must be a multiple of {sampling.OUTPUT_MULTIPLE}")
+    fitted = sampling.fit_output_size(width, height)
+    if fitted != (width, height):
+      logging.info("Ideogram 4.6: output size %dx%d is over 4096x4096 px, using %dx%d", width, height, *fitted)
+      width, height = fitted
     sampling.check_image_size("the output image", width, height)
 
     latent = torch.zeros([batch_size, 128, height // 16, width // 16],
