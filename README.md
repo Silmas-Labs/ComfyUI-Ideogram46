@@ -132,6 +132,21 @@ images, especially for short prompts. Ideogram's own pipeline gets its variety f
 magic-prompt step, which writes a different caption per seed. For variety here, vary
 the caption, not the seed.
 
+### Output size of edits
+
+With `size_from = first reference` (the default), an edit comes out at the size of
+`image_1`, the image being edited; images 2–5 are only references and don't change the
+size. This is how Ideogram's pipeline works, and it lets Snapback restore the unchanged
+pixels exactly. At that size the model keeps `image_1` very closely, blur included, so
+a small `image_1` gives a small or soft result:
+
+- small `image_1`, larger output (`size_from = width/height`): sharp, but the model
+  invents the missing detail and drifts from the original;
+- `image_1` enlarged with plain bicubic: faithful, but soft;
+- `image_1` enlarged with an AI upscaler (for example **Load Upscale Model** with
+  4x-UltraSharp → **Upscale Image (using Model)** → **Upscale Image** to the target
+  size): sharp and faithful. Use this for small photos.
+
 ## Verification
 
 `tests/` compares this implementation with the reference code (Ideogram-4.6-dev-code):
