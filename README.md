@@ -206,6 +206,9 @@ Time grows faster than the pixel count (attention over all image tokens), so abo
 most there: at 16 MP it cut a step from ≈ 35 s to ≈ 14 s. Nothing ran out of memory;
 ComfyUI offloads what does not fit.
 
+For everyday use, 4–8 MP is the sweet spot; for larger images, upscale afterwards. 16 MP
+works but is slow and beyond what the model was trained for.
+
 ## Verification
 
 `tests/` compares this implementation with the reference code (Ideogram-4.6-dev-code):
