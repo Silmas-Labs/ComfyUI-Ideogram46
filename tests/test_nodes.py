@@ -25,6 +25,20 @@ def test_sigmas_match_reference_sampler(size):
   assert sampling.ideogram46_sigmas(steps, w, h, full_denoise_last_step=True)[-1] == 0
 
 
+def test_denoise_takes_the_tail_of_a_longer_schedule():
+  w, h, steps = 1536, 1024, 12
+  full = sampling.ideogram46_sigmas(steps, w, h)
+  assert torch.equal(sampling.ideogram46_sigmas(steps, w, h, denoise=1.0), full)
+  for denoise in (0.75, 0.5, 0.3):
+    ours = sampling.ideogram46_sigmas(steps, w, h, denoise=denoise)
+    longer = sampling.ideogram46_sigmas(int(steps / denoise), w, h)
+    assert ours.shape == (steps + 1,)
+    assert torch.equal(ours, longer[-(steps + 1):])
+    assert ours[0] < full[0] and ours[-1] == full[-1]
+  assert sampling.ideogram46_sigmas(steps, w, h, denoise=0.5, full_denoise_last_step=True)[-1] == 0
+  assert sampling.ideogram46_sigmas(steps, w, h, denoise=0.0).numel() == 0
+
+
 def test_snap_reference_size_matches_reference():
   from ideogram4.pipeline_ideogram4_6 import Ideogram4_6PipelineConfig, _snap_reference_size
 

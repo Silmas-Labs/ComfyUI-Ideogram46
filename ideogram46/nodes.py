@@ -155,13 +155,18 @@ class Ideogram46Scheduler(io.ComfyNode):
                        tooltip="Resolution shift: mean = mu + alpha * log(pixels / 512^2)."),
         io.Boolean.Input("full_denoise_last_step", default=False,
                          tooltip="Off matches the reference sampler, which stops at sigma ~5e-4."),
+        io.Float.Input("denoise", default=1.0, min=0.0, max=1.0, step=0.01,
+                       tooltip="1.0 for text-to-image and edits. Lower for img2img or inpainting from a "
+                               "VAE-encoded image: less of the image is redrawn. Works like the denoise "
+                               "of ComfyUI's BasicScheduler."),
       ],
       outputs=[io.Sigmas.Output()],
     )
 
   @classmethod
-  def execute(cls, steps, width, height, mu, std, alpha, full_denoise_last_step) -> io.NodeOutput:
-    return io.NodeOutput(sampling.ideogram46_sigmas(steps, width, height, mu, std, alpha, full_denoise_last_step))
+  def execute(cls, steps, width, height, mu, std, alpha, full_denoise_last_step, denoise=1.0) -> io.NodeOutput:
+    return io.NodeOutput(sampling.ideogram46_sigmas(steps, width, height, mu, std, alpha, full_denoise_last_step,
+                                                    denoise))
 
 
 class Ideogram46Snapback(io.ComfyNode):

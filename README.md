@@ -14,7 +14,8 @@ conditioning. This pack adds the 4.6 parts on top of `comfy.ldm.ideogram4`:
   empty latent, output size. Picks the right chat template (edits omit the generation
   prompt), snaps references to the 32 px token grid like the reference pipeline;
 - **Ideogram 4.6 Scheduler**: the `V4_6_TURBO_12` schedule (12 steps, mu 1.25,
-  std 2.25, resolution shift alpha 0.25);
+  std 2.25, resolution shift alpha 0.25), with a `denoise` input for img2img and
+  inpainting;
 - **Ideogram 4.6 Snapback**: resizes an edit to its reference's exact size and restores
   the pixels the edit did not change.
 
@@ -146,6 +147,20 @@ a small `image_1` gives a small or soft result:
 - `image_1` enlarged with an AI upscaler (for example **Load Upscale Model** with
   4x-UltraSharp → **Upscale Image (using Model)** → **Upscale Image** to the target
   size): sharp and faithful. Use this for small photos.
+
+### Img2img and inpainting
+
+Feed **VAE Encode** of your image into the sampler's `latent_image` (instead of the
+Conditioning node's empty latent), set the output size to the image's size
+(`size_from = width/height`, or `first reference` with the image as `image_1`), and lower
+`denoise` on the Ideogram 4.6 Scheduler. It works like the denoise of ComfyUI's
+BasicScheduler: the steps stay at 12 and start later in a longer schedule. For
+inpainting, put **Set Latent Noise Mask** between VAE Encode and the sampler.
+
+A test at 1536×1024 with a text prompt only: 0.3 keeps the image and redraws fine
+detail, 0.5 keeps the layout and redraws details, 0.75 keeps the rough layout, 1.0 is a
+new image. With the image also connected as `image_1`, the model follows it much more
+closely at the same `denoise`.
 
 ## Verification
 

@@ -37,15 +37,23 @@ def _schedule(u: torch.Tensor, mean: float, std: float) -> torch.Tensor:
 
 
 def ideogram46_sigmas(steps: int, width: int, height: int, mu: float = DEFAULT_MU, std: float = DEFAULT_STD,
-                      alpha: float = DEFAULT_ALPHA, full_denoise_last_step: bool = False) -> torch.Tensor:
+                      alpha: float = DEFAULT_ALPHA, full_denoise_last_step: bool = False,
+                      denoise: float = 1.0) -> torch.Tensor:
   """Descending ComfyUI sigmas (sigma = 1 - t) for the reference sampler.
 
   The mean is shifted by ``alpha * log(pixels / 512^2)``. The reference sampler stops at
   t_max (sigma ~5.5e-4); ``full_denoise_last_step`` sets the last sigma to exactly 0 instead.
+
+  ``denoise`` < 1 (img2img, inpainting) works like ComfyUI's BasicScheduler: the schedule is
+  built for ``int(steps / denoise)`` steps and its last ``steps`` steps are returned.
+  ``denoise`` <= 0 returns no sigmas (the sampler then leaves the latent unchanged).
   """
+  if denoise <= 0.0:
+    return torch.FloatTensor([])
+  total_steps = steps if denoise >= 1.0 else int(steps / denoise)
   mean = mu + alpha * math.log((width * height) / (512 * 512))
-  u = torch.linspace(0.0, 1.0, steps + 1, dtype=torch.float32)
-  sigmas = (1.0 - _schedule(u, mean, std)).flip(0)
+  u = torch.linspace(0.0, 1.0, total_steps + 1, dtype=torch.float32)
+  sigmas = (1.0 - _schedule(u, mean, std)).flip(0)[-(steps + 1):].clone()
   if full_denoise_last_step:
     sigmas[-1] = 0.0
   return sigmas
