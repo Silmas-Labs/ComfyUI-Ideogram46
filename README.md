@@ -209,6 +209,20 @@ ComfyUI offloads what does not fit.
 For everyday use, 4–8 MP is the sweet spot; for larger images, upscale afterwards. 16 MP
 works but is slow and beyond what the model was trained for.
 
+## Bit depth
+
+**Save Image** writes 8-bit PNGs. VAE Decode outputs floating point, and ComfyUI's core
+**Save Image (Advanced)** node keeps that precision: 16-bit PNG, or 16/32-bit float EXR.
+Two limits apply:
+
+- **It does not remove banding.** In smooth gradients the model's own output is already
+  stepped, with flat stretches and drops of about one 8-bit level, much like an 8-bit image.
+  A 16-bit file stores those steps more precisely; it does not smooth them. For 8-bit
+  delivery, a little grain or dither after decoding hides banding better.
+- **It is not HDR.** ComfyUI clamps the decoded image to 0–1 and the model produces
+  display-referred sRGB, so an EXR holds the same SDR image in a float container, with no
+  values above 1.0.
+
 ## Verification
 
 `tests/` compares this implementation with the reference code (Ideogram-4.6-dev-code):
