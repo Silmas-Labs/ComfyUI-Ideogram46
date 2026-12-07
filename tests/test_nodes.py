@@ -228,3 +228,19 @@ def test_fit_output_size_shrinks_resolution_selector_16mp_sizes():
       assert (fw, fh) == (w, h)
   assert sampling.fit_output_size(3344, 5024) == (3328, 5008)
   assert sampling.fit_output_size(1024, 1024) == (1024, 1024)
+
+
+def test_conditioning_strengths():
+  from ideogram46.nodes import Ideogram46Conditioning
+
+  clip = StubClip()
+  cond, *_ = Ideogram46Conditioning.execute(clip, "a cat", 1024, 1024, "first reference", 1).result
+  assert "ideogram46_prompt_strength" not in cond[0][1]  # defaults leave the conditioning unchanged
+
+  external = [[torch.randn(1, 12, 8), {"pooled_output": None}]]
+  cond, *_ = Ideogram46Conditioning.execute(clip, "x", 1024, 1024, "first reference", 1, conditioning=external,
+                                            prompt_strength=0.1, reference_strength=0.5).result
+  assert cond[0][1]["ideogram46_prompt_strength"] == 0.1
+  assert cond[0][1]["ideogram46_reference_strength"] == 0.5
+  assert torch.equal(cond[0][0], external[0][0])
+  assert "ideogram46_prompt_strength" not in external[0][1]  # input untouched

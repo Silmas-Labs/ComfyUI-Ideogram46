@@ -105,11 +105,18 @@ class Ideogram46Transformer2DModel(Ideogram4Transformer2DModel):
       text_mask = (indicator[:, :L_text] == LLM_TOKEN_INDICATOR).to(x.dtype).unsqueeze(-1)
       llm = self.llm_cond_norm(llm_features * text_mask)
       llm = self.llm_cond_proj(llm) * text_mask
+      prompt_strength = transformer_options.get("ideogram46_prompt_strength", 1.0)
+      if prompt_strength != 1.0:
+        llm = llm * prompt_strength
       h[:, :L_text] = h[:, :L_text] + llm
 
     if ref_tokens is not None:
       start, end = ref_slice
-      h[:, start:end] = h[:, start:end] + self.ref_latent_proj(ref_tokens.to(h.dtype))
+      ref_features = self.ref_latent_proj(ref_tokens.to(h.dtype))
+      reference_strength = transformer_options.get("ideogram46_reference_strength", 1.0)
+      if reference_strength != 1.0:
+        ref_features = ref_features * reference_strength
+      h[:, start:end] = h[:, start:end] + ref_features
 
     h = h + self.embed_image_indicator((indicator == OUTPUT_IMAGE_INDICATOR).to(torch.long), out_dtype=h.dtype)
     # Added on every token (index 0 off the reference rows), as in the reference model.
@@ -175,7 +182,12 @@ class Ideogram46Transformer2DModel(Ideogram4Transformer2DModel):
     return self._tokens_to_img(out[:, L_text + L_ref:], gh, gw)
 
   def _forward(self, x, timesteps, context=None, attention_mask=None, transformer_options={}, ref_latents=None,
-               **kwargs):
+               ideogram46_prompt_strength=1.0, ideogram46_reference_strength=1.0, **kwargs):
+    # Strengths of the Conditioning node (prompt_strength / reference_strength), contributed by
+    # Ltamann (https://github.com/Ltamann). They scale the projected text and reference features.
+    transformer_options = {**transformer_options,
+                           "ideogram46_prompt_strength": float(ideogram46_prompt_strength),
+                           "ideogram46_reference_strength": float(ideogram46_reference_strength)}
     bs, c, gh, gw = x.shape
     timesteps = 1.0 - timesteps
 

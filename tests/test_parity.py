@@ -111,3 +111,29 @@ def test_reference_token_packing():
   theirs, grid_ref = _reference_tokens(z)
   assert grid == grid_ref
   assert torch.equal(ours[0], theirs)
+
+
+@pytest.mark.parametrize("strength", [0.0, 0.1, 2.0])
+def test_strengths_scale_the_projected_features(strength):
+  """prompt_strength / reference_strength (contributed by Ltamann) equal scaling the projection layers."""
+  _, ours = _models(torch.float32)
+  _, scaled = _models(torch.float32)
+  with torch.no_grad():
+    for layer in (scaled.llm_cond_proj, scaled.ref_latent_proj):
+      layer.weight.mul_(strength)
+      layer.bias.mul_(strength)
+  g = torch.Generator().manual_seed(2)
+  text = torch.randn(1, 7, LLM_DIM, generator=g)
+  x_img = torch.randn(1, 128, 4, 6, generator=g)
+  refs = [torch.randn(1, 128, 4, 6, generator=g)]
+  t = torch.tensor([0.6])
+  with torch.no_grad():
+    out = ours(x_img, t, context=text, ref_latents=refs, ideogram46_prompt_strength=strength,
+               ideogram46_reference_strength=strength)
+    expected = scaled(x_img, t, context=text, ref_latents=refs)
+    default = ours(x_img, t, context=text, ref_latents=refs)
+    explicit_one = ours(x_img, t, context=text, ref_latents=refs, ideogram46_prompt_strength=1.0,
+                        ideogram46_reference_strength=1.0)
+  assert torch.allclose(out, expected, atol=1e-5)
+  assert torch.equal(default, explicit_one)
+  assert not torch.allclose(out, default, atol=1e-3)

@@ -79,6 +79,18 @@ class Ideogram46Conditioning(io.ComfyNode):
           tooltip=("Optional: the prompt encoded by a standard CLIP Text Encode node (with this CLIP, type "
                    "ideogram4) instead of the prompt field here. For apps that fill CLIP Text Encode. "
                    "Its text must not carry its own <|im_start|> chat template.")),
+        # Optional, so API-format workflows saved before these inputs existed still validate.
+        io.Float.Input("prompt_strength", default=1.0, min=0.0, max=3.0, step=0.05, optional=True,
+                       tooltip="Experimental. Scales the prompt's features inside the model; 1.0 = original. "
+                               "Not a linear weight: lower values blur the prompt's specifics but keep its "
+                               "kind of instruction. Helps large edits (3-4K) that overdo detail words such "
+                               "as \"pores\" or \"crisp highlights\"; 0.1 worked for a 4K enhancement. "
+                               "Low values can also loosen the edit itself (at 1K, 0.1 gave a new pose), "
+                               "so compare with 1.0."),
+        io.Float.Input("reference_strength", default=1.0, min=0.0, max=3.0, step=0.05, optional=True,
+                       tooltip="Experimental. Scales the content of all reference images together inside "
+                               "the model; 1.0 = original. 0 removes their content but keeps their places "
+                               "in the sequence."),
       ],
       outputs=[
         io.Conditioning.Output(display_name="conditioning"),
@@ -90,7 +102,7 @@ class Ideogram46Conditioning(io.ComfyNode):
 
   @classmethod
   def execute(cls, clip, prompt, width, height, size_from, batch_size, vae=None, conditioning=None,
-              **images) -> io.NodeOutput:
+              prompt_strength=1.0, reference_strength=1.0, **images) -> io.NodeOutput:
     references = []
     for i in range(1, MAX_REFERENCE_INPUTS + 1):
       references.extend(_split_batch(images.get(f"image_{i}")))
@@ -105,6 +117,11 @@ class Ideogram46Conditioning(io.ComfyNode):
     else:
       text = (EDIT_TEMPLATE if edit else T2I_TEMPLATE).format(prompt)
       conditioning = clip.encode_from_tokens_scheduled(clip.tokenize(text))
+
+    strengths = {"ideogram46_prompt_strength": float(prompt_strength),
+                 "ideogram46_reference_strength": float(reference_strength)}
+    if any(v != 1.0 for v in strengths.values()):
+      conditioning = node_helpers.conditioning_set_values(conditioning, strengths)
 
     if edit:
       latents, total_tokens, snapped = [], 0, []

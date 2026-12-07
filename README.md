@@ -189,6 +189,20 @@ detail, 0.5 keeps the layout and redraws details, 0.75 keeps the rough layout, 1
 new image. With the image also connected as `image_1`, the model follows it much more
 closely at the same `denoise`.
 
+### Prompt and reference strength (experimental)
+
+Ideogram 4.6 Conditioning has two optional inputs, `prompt_strength` and
+`reference_strength` (default 1.0 = the reference behavior). They scale the prompt's and
+the reference images' features inside the model. It is not a linear weight: lower
+`prompt_strength` blurs the prompt's specifics but keeps the kind of instruction (an edit
+or a style transformation). That helps large edits: at 3–4K, detail words such as "pores"
+or "crisp specular highlights" can be overdone into rough, burned-looking texture, which
+1K doesn't show. For a 4K enhancement edit, `prompt_strength` 0.1 gave a clean result. A
+minimal prompt is no substitute, because without a clear instruction the model only
+copies `image_1`. Low values can also loosen the edit itself: at 1K, 0.1 turned the same
+enhancement into a new image with another pose and framing. Use it for large edits and
+compare with 1.0. Contributed by [Ltamann](https://github.com/Ltamann).
+
 ## Speed and resolution
 
 Ideogram 4.6 dev renders any size with both sides multiples of 16, each side at least
@@ -247,6 +261,10 @@ python -m pytest
 Differences from the reference pipeline that remain by design: ComfyUI draws its noise
 differently, so the same seed gives a different image; no caption verifier and no
 magic prompt (write JSON captions yourself or with an LLM node).
+
+## Contributors
+
+- [Ltamann](https://github.com/Ltamann): prompt and reference strength.
 
 ## License
 

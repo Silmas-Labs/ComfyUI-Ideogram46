@@ -27,6 +27,9 @@ class Ideogram46Model(comfy.model_base.Ideogram4):
 
   def extra_conds(self, **kwargs):
     out = super().extra_conds(**kwargs)
+    for name in ("ideogram46_prompt_strength", "ideogram46_reference_strength"):
+      # CONDConstant: conditionings with different strengths are not batched together.
+      out[name] = comfy.conds.CONDConstant(float(kwargs.get(name, 1.0)))
     ref_latents = kwargs.get("reference_latents", None)
     if ref_latents is not None:
       out["ref_latents"] = comfy.conds.CONDList([self.process_latent_in(lat) for lat in ref_latents])
