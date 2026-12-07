@@ -5,8 +5,8 @@ Output:
   diffusion_models/ideogram46_<format>.safetensors   the transformer
   vae/ideogram46_vae.safetensors                    the VAE, with ComfyUI-ordered latent stats
 
-    python tools/convert_ideogram46.py --src C:/GitHub/Ideogram-4.6-dev-nf4 \
-        --comfy-models C:/GitHub/ComfyUI/models --format bf16
+    python tools/convert_ideogram46.py --src /path/to/Ideogram-4.6-dev \
+        --comfy-models /path/to/ComfyUI/models --format bf16
 
 The text encoder is stock Qwen3-VL-8B: use ComfyUI's qwen3vl_8b (e.g.
 qwen3vl_8b_fp8_scaled.safetensors) with Load CLIP, type ideogram4.
