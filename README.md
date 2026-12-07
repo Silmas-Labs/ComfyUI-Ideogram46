@@ -272,6 +272,6 @@ The code is licensed under the [Apache License 2.0](LICENSE). Parts are ported f
 Ideogram's Apache-2.0 inference code; see [NOTICE](NOTICE).
 
 The Ideogram 4.6 dev **weights are not included** and have their own license: the
-Ideogram Non-Commercial Model Agreement (non-commercial use, plus commercial use for
-companies under US$1M annual revenue). Download them from Ideogram and accept that
-agreement before use.
+Ideogram Non-Commercial Model Agreement (non-commercial use, plus commercial use under
+US$1M annual revenue, counting yours and your client's; hosting it as a service needs a
+separate agreement). Download them from Ideogram and accept that agreement before use.
