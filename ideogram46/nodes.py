@@ -148,11 +148,18 @@ class Ideogram46Scheduler(io.ComfyNode):
       display_name="Ideogram 4.6 Scheduler",
       category="Ideogram 4.6",
       description="Resolution-aware logit-normal schedule. Defaults are the V4_6_TURBO_12 preset; use with "
-                  "the euler sampler and no CFG (BasicGuider or cfg 1.0).",
+                  "the euler sampler and no CFG (BasicGuider or cfg 1.0). width and height must be the size "
+                  "of the image being generated: connect them to Ideogram 4.6 Conditioning's width/height.",
       inputs=[
         io.Int.Input("steps", default=sampling.DEFAULT_STEPS, min=1, max=200),
-        io.Int.Input("width", default=1024, min=256, max=8192, step=16),
-        io.Int.Input("height", default=1024, min=256, max=8192, step=16),
+        io.Int.Input("width", default=1024, min=256, max=8192, step=16,
+                     tooltip="The output size. Connect to Ideogram 4.6 Conditioning's width output. The schedule "
+                             "shifts with resolution: a size smaller than the real output removes "
+                             "noise too early and over-processes (burns) large images."),
+        io.Int.Input("height", default=1024, min=256, max=8192, step=16,
+                     tooltip="The output size. Connect to Ideogram 4.6 Conditioning's height output. The schedule "
+                             "shifts with resolution: a size smaller than the real output removes "
+                             "noise too early and over-processes (burns) large images."),
         io.Float.Input("mu", default=sampling.DEFAULT_MU, min=-10.0, max=10.0, step=0.05),
         io.Float.Input("std", default=sampling.DEFAULT_STD, min=0.1, max=5.0, step=0.05),
         io.Float.Input("alpha", default=sampling.DEFAULT_ALPHA, min=0.0, max=2.0, step=0.05,

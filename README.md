@@ -120,6 +120,11 @@ megapixels, sides multiples of 16); an edit takes the size of its first image. T
 templates are built that way so that **Export (API)** gives a workflow that apps which fill
 CLIP Text Encode and Resolution Selector can run as it is.
 
+**Keep the Scheduler's width/height connected** to the Conditioning node's outputs, as in
+the templates. The schedule shifts with the output size; a Scheduler set to a smaller size
+than the image being made removes noise too early, which over-processes ("burns") large
+outputs while 1 MP still looks fine.
+
 **JSON captions and dynamic prompts.** CLIP Text Encode's text field has dynamic prompts:
 when you queue or export, ComfyUI's frontend turns every `{a|b}` into a random choice and
 removes `//` comments, which would strip all braces from a JSON caption. This pack ships a
