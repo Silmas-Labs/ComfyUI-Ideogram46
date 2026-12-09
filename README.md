@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **ComfyUI now supports Ideogram 4.6 natively** ([PR #18322](https://github.com/Comfy-Org/ComfyUI/pull/18322),
-> merged on 9 December 2026). Update ComfyUI, then use its built-in nodes and Ideogram's official
+> included in **ComfyUI v0.48.0** and newer). Update ComfyUI, then use its built-in nodes and Ideogram's official
 > ComfyUI files ([ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy)).
 > Core also has a Magic Prompt node.
 >
@@ -10,7 +10,7 @@
 > sampler an **EmptyFlux2LatentImage** at the size you want and set the same width and height on the
 > **Ideogram4Scheduler**. The output size comes from the latent, not from the reference.
 >
-> This pack does **not load** on a ComfyUI updated since then. It is only needed for older ComfyUI versions.
+> This pack does **not load** on ComfyUI v0.48.0 or newer. It is only needed for older versions.
 >
 > **Converted your weights with this pack?**
 > - `ideogram46_bf16.safetensors` is identical to Ideogram's `ideogram_4.6_bf16.safetensors`.
