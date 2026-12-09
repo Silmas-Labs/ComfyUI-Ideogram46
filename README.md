@@ -6,6 +6,10 @@
 > ComfyUI files ([ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy)).
 > Core also has a Magic Prompt node.
 >
+> **Tip for core:** to use reference images for a new image at another size or aspect ratio, feed the
+> sampler an **EmptyFlux2LatentImage** at the size you want and set the same width and height on the
+> **Ideogram4Scheduler**. The output size comes from the latent, not from the reference.
+>
 > This pack does **not load** on a ComfyUI updated since then. It is only needed for older ComfyUI versions.
 >
 > **Converted your weights with this pack?**
