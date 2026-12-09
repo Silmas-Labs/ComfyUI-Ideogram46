@@ -1,5 +1,21 @@
 # ComfyUI-Ideogram46
 
+> [!IMPORTANT]
+> **ComfyUI now supports Ideogram 4.6 natively** ([PR #18322](https://github.com/Comfy-Org/ComfyUI/pull/18322),
+> merged on 9 December 2026). Update ComfyUI, then use its built-in nodes and Ideogram's official
+> ComfyUI files ([ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy)).
+> Core also has a Magic Prompt node.
+>
+> This pack does **not load** on a ComfyUI updated since then. It is only needed for older ComfyUI versions.
+>
+> **Converted your weights with this pack?**
+> - `ideogram46_bf16.safetensors` is identical to Ideogram's `ideogram_4.6_bf16.safetensors`.
+>   Keep it, no new download needed: it works with the core nodes as it is.
+> - Use **`flux2-vae.safetensors`** as the VAE with the core nodes, not `ideogram46_vae.safetensors`.
+>   The pack's VAE contains Ideogram's latent normalization, which core now applies itself,
+>   so with core it gives washed-out, too-bright images.
+> - `ideogram46_fp8` with core is untested.
+
 Native ComfyUI support for the **Ideogram 4.6 dev** open weights: text-to-image and
 precise multi-reference image editing, using ComfyUI's own model management, samplers
 and loaders.
